@@ -1,0 +1,27 @@
+-- SELECT assignment specific data from Assignment table and insert them into Dim_Assignment table 
+DECLARE @NUM_ROWS INT = (SELECT count(*) FROM [Student].[dbo].[Assignment])
+DECLARE @NAME VARCHAR(50), @DUE DATETIME2
+DECLARE @COUNTER INT = 1, @ASID INT = 1
+
+WHILE @COUNTER<= @NUM_ROWS
+	BEGIN
+		SELECT @NAME = [AssignmentName],
+		       @DUE = [DueDate]
+		FROM [Student].[dbo].[Assignment]
+		WHERE RIGHT([AssignmentID],4) = @COUNTER
+		IF @NAME NOT in (SELECT DISTINCT [AssignmentName] FROM [DimAssignment])
+			BEGIN
+				INSERT INTO [DimAssignment] (
+				[AssignmentID], 
+				[AssignmentName],
+				[Due])
+				VALUES (CONCAT('AS',CONVERT(VARCHAR(10),@ASID)),@NAME,@DUE)
+				SET @ASID = @ASID +1
+			END
+		SET @COUNTER = @COUNTER +1
+	END
+
+-- For each row in [Student].[dbo].[Assignment] 
+--  SELECT [AssignmentName],[DueDate] FROM [Student].[dbo].[Assignment]    just one row
+--  if [AssignmentName] not exist in [DimAssignment]
+--		INSERT INTO [DimAssignment] VALUES ([AssignmentID],[AssignmentName],[Due])    AssignmentID (AS1,AS2,...) automatically increments starting from 1

@@ -1,0 +1,28 @@
+DECLARE @NUM_ROWS INT = (SELECT count(*) FROM [Student].[dbo].[Assignment])
+DECLARE @NAME VARCHAR(50), @STDID VARCHAR(50),@SCORE FLOAT, @SUBMISSIONTIME DATETIME2,@DUE DATETIME2,@ASSIGNMENTID VARCHAR(50)
+DECLARE @COUNTER INT = 1, @DKEY INT, @TKEY INT
+
+WHILE @COUNTER<= @NUM_ROWS
+	BEGIN
+		SELECT @NAME = [Student].[dbo].[Assignment].[AssignmentName],
+			   @ASSIGNMENTID = [StudentDW].[dbo].[DimAssignment].[AssignmentID],
+		       @DUE = [DueDate],
+			   @STDID = [StudentID],
+			   @SCORE = [AssignmentScore],
+			   @SUBMISSIONTIME = [SubmissionTime]
+		FROM [Student].[dbo].[Assignment], [StudentDW].[dbo].[DimAssignment]
+		WHERE [Student].[dbo].[Assignment].[AssignmentName] = [StudentDW].[dbo].[DimAssignment].[AssignmentName]
+		AND RIGHT([Student].[dbo].[Assignment].[AssignmentID],4) = @COUNTER
+
+		SELECT @DKEY = [DateKey] FROM [DimDate]
+		WHERE [DimDate].[Date]= CONVERT(date, @SUBMISSIONTIME)
+
+		SELECT @TKEY = [TimeKey] FROM [DimTime]
+		WHERE [DimTime].[Time30]= convert(varchar(8), @SUBMISSIONTIME, 8)
+
+		INSERT INTO [FactSubmission] ([SubmissionID], [StudentKey], [AssignmentKey],[DateKey],[TimeKey],[Score])
+		VALUES (CONCAT('SUB',CONVERT(VARCHAR(10),@COUNTER)),@STDID, @ASSIGNMENTID, @DKEY, @TKEY,@SCORE)
+
+		SET @COUNTER = @COUNTER +1
+	END
+

@@ -1,0 +1,123 @@
+--Create Database named as StudentDW
+Create Database [StudentDW] 
+GO 
+
+--Choose the database [StudentDW]
+USE [StudentDW] 
+GO
+
+-- Drop tables if already exist (this part makes your copy & paste & try & error convenient)
+BEGIN TRY
+	DROP TABLE [dbo].[DimStudent]
+	DROP TABLE [dbo].[DimAssignment]
+               DROP TABLE [dbo].[DimDate]
+               DROP TABLE [dbo].[DimTime]
+               DROP TABLE [dbo].[FactSubmission]
+END TRY
+
+BEGIN CATCH
+	/*No Action*/
+END CATCH
+
+
+--Create Dimension Tables
+CREATE TABLE  [DimStudent](
+	[StudentID] [nvarchar](50) NOT NULL,
+	[FirstName] [nvarchar](50) NULL,
+	[LastName] [nvarchar](50) NULL,
+	[Age] [int] NULL,
+	[GPA] [float] NULL,
+	PRIMARY KEY ([StudentID])
+)
+
+CREATE TABLE  [DimAssignment](
+	[AssignmentID] [nvarchar](50) NOT NULL,
+	[AssignmentName] [nvarchar](50) NULL,
+	[Due] [datetime2] NULL,
+	PRIMARY KEY ([AssignmentID])
+)
+
+
+CREATE TABLE [DimDate]
+	(	[DateKey] INT primary key, 
+		[Date] DATETIME,
+		[FullDateUK] CHAR(10), -- Date in dd-MM-yyyy format
+		[FullDateUSA] CHAR(10),-- Date in MM-dd-yyyy format
+		[DayOfMonth] VARCHAR(2), -- Field will hold day number of Month
+		[DaySuffix] VARCHAR(4), -- Apply suffix as 1st, 2nd ,3rd etc
+		[DayName] VARCHAR(9), -- Contains name of the day, Sunday, Monday 
+		[DayOfWeekUSA] CHAR(1),-- First Day Sunday=1 and Saturday=7
+		[DayOfWeekUK] CHAR(1),-- First Day Monday=1 and Sunday=7
+		[DayOfWeekInMonth] VARCHAR(2), --1st Monday or 2nd Monday in Month
+		[DayOfWeekInYear] VARCHAR(2),
+		[DayOfQuarter] VARCHAR(3),
+		[DayOfYear] VARCHAR(3),
+		[WeekOfMonth] VARCHAR(1),-- Week Number of Month 
+		[WeekOfQuarter] VARCHAR(2), --Week Number of the Quarter
+		[WeekOfYear] VARCHAR(2),--Week Number of the Year
+		[Month] VARCHAR(2), --Number of the Month 1 to 12
+		[MonthName] VARCHAR(9),--January, February etc
+		[MonthOfQuarter] VARCHAR(2),-- Month Number belongs to Quarter
+		[Quarter] CHAR(1),
+		[QuarterName] VARCHAR(9),--First,Second..
+		[Year] CHAR(4),-- Year value of Date stored in Row
+		[YearName] CHAR(7), --CY 2012,CY 2013
+		[MonthYear] CHAR(10), --Jan-2013,Feb-2013
+		[MMYYYY] CHAR(6),
+		[FirstDayOfMonth] DATE,
+		[LastDayOfMonth] DATE,
+		[FirstDayOfQuarter] DATE,
+		[LastDayOfQuarter] DATE,
+		[FirstDayOfYear] DATE,
+		[LastDayOfYear] DATE,
+		[IsHolidayUSA] BIT,-- Flag 1=National Holiday, 0-No National Holiday
+		[IsWeekday] BIT,-- 0=Week End ,1=Week Day
+		[HolidayUSA] VARCHAR(50),--Name of Holiday in US
+		[IsHolidayUK] BIT Null,-- Flag 1=National Holiday, 0-No National Holiday
+		[HolidayUK] VARCHAR(50) Null --Name of Holiday in UK
+	)
+GO
+
+/****** Create Table [dbo].[DimTime] ******/ 
+SET ANSI_NULLS ON 
+GO 
+SET QUOTED_IDENTIFIER ON 
+GO 
+SET ANSI_PADDING ON 
+GO 
+CREATE TABLE [dbo].[DimTime]( 
+[TimeKey] [int] NOT NULL, 
+[TimeAltKey] [int] NOT NULL, 
+[Time30] [varchar](8) NOT NULL, 
+[Hour30] [tinyint] NOT NULL, 
+[MinuteNumber] [tinyint] NOT NULL, 
+[SecondNumber] [tinyint] NOT NULL, 
+[TimeInSecond] [int] NOT NULL, 
+[HourlyBucket] varchar(15)not null, 
+[DayTimeBucketGroupKey] int not null, 
+[DayTimeBucket] varchar(100) not null 
+CONSTRAINT [PK_DimTime] PRIMARY KEY CLUSTERED 
+( 
+[TimeKey] ASC 
+) 
+WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, IGNORE_DUP_KEY = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON) ON [PRIMARY] 
+) 
+ON [PRIMARY] 
+GO 
+SET ANSI_PADDING OFF 
+GO 
+
+--Create FactSubmission Table
+CREATE TABLE  [FactSubmission](
+	[SubmissionID] [nvarchar](50) NOT NULL,
+	[StudentKey] [nvarchar](50) NOT NULL,
+	[AssignmentKey] [nvarchar](50) NULL,
+	[DateKey] [int] NULL,
+	[TimeKey] [int] NULL,
+	[Score] [float] NULL,
+	PRIMARY KEY ([SubmissionID]),
+	FOREIGN KEY ([StudentKey]) REFERENCES [DimStudent]([StudentID]),
+	FOREIGN KEY ([AssignmentKey]) REFERENCES [DimAssignment]([AssignmentID]),
+	FOREIGN KEY ([DateKey]) REFERENCES [DimDate]([DateKey]),
+	FOREIGN KEY ([TimeKey]) REFERENCES [DimTime]([TimeKey])
+)

@@ -1,0 +1,9 @@
+-- SELECT student data from Student table and insert them into Dim_Student table 
+INSERT INTO [StudentDW].[dbo].[DimStudent] (
+	[StudentID], 
+	[FirstName], 
+	[LastName], 
+	[Age], 
+	[GPA])
+SELECT [StudentID], [FirstName], [LastName], [Age], [GPA]
+FROM [Student].[dbo].[Student]
